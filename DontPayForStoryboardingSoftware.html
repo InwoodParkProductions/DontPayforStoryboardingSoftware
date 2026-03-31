@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Don't Pay for Storyboarding Software by Inwood Park Productions</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg: #0e0e10;
+    --surface: #16161a;
+    --surface2: #1e1e24;
+    --surface3: #26262e;
+    --border: #2e2e3a;
+    --accent: #e8ff47;
+    --accent2: #ff6b35;
+    --text: #e8e8f0;
+    --text-muted: #7070888;
+    --text-dim: #555560;
+    --panel: 280px;
+    --toolbar: 52px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  /* ── TOOLBAR ── */
+  header {
+    height: var(--toolbar);
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    gap: 12px;
+    flex-shrink: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 2px;
+    color: var(--accent);
+    margin-right: 8px;
+    flex-shrink: 0;
+  }
+
+  .divider { width: 1px; height: 28px; background: var(--border); flex-shrink: 0; }
+
+  .tool-group { display: flex; gap: 4px; align-items: center; }
+
+  .tool-btn {
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--text);
+    padding: 5px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all .15s;
+    white-space: nowrap;
+  }
+  .tool-btn:hover { background: var(--surface3); border-color: var(--border); }
+  .tool-btn.active { background: var(--accent); color: #000; border-color: var(--accent); }
+  .tool-btn svg { flex-shrink: 0; }
+
+  .spacer { flex: 1; }
+
+  .project-name {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+  }
+
+  /* ── LAYOUT ── */
+  .workspace {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  /* ── LEFT PANEL ── */
+  .panel-left {
+    width: var(--panel);
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+
+  .panel-section {
+    padding: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .panel-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  /* Scene list */
+  .scene-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px;
+  }
+
+  .scene-list::-webkit-scrollbar { width: 4px; }
+  .scene-list::-webkit-scrollbar-track { background: transparent; }
+  .scene-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .scene-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all .15s;
+    border: 1px solid transparent;
+    margin-bottom: 2px;
+  }
+  .scene-item:hover { background: var(--surface2); }
+  .scene-item.active { background: var(--surface3); border-color: var(--border); }
+
+  .scene-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--accent);
+    width: 18px;
+    flex-shrink: 0;
+  }
+
+  .scene-thumb {
+    width: 40px;
+    height: 26px;
+    background: var(--surface3);
+    border-radius: 3px;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .scene-thumb canvas { width: 100%; height: 100%; display: block; }
+
+  .scene-info { flex: 1; min-width: 0; }
+  .scene-title {
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .scene-desc {
+    font-size: 10px;
+    color: var(--text-dim);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .scene-del {
+    background: none;
+    border: none;
+    color: var(--text-dim);
+    cursor: pointer;
+    padding: 2px;
+    border-radius: 3px;
+    opacity: 0;
+    transition: opacity .15s;
+  }
+  .scene-item:hover .scene-del { opacity: 1; }
+  .scene-del:hover { color: #ff4444; }
+
+  .add-scene-btn {
+    margin: 8px;
+    padding: 8px;
+    background: transparent;
+    border: 1px dashed var(--border);
+    border-radius: 6px;
+    color: var(--text-dim);
+    cursor: pointer;
+    font-size: 12px;
+    font-family: 'DM Sans', sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all .15s;
+  }
+  .add-scene-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ── CENTER CANVAS ── */
+  .canvas-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: #0a0a0c;
+    position: relative;
+  }
+
+  .canvas-wrap {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .frame-container {
+    position: relative;
+    box-shadow: 0 0 0 1px var(--border), 0 20px 60px rgba(0,0,0,.6);
+  }
+
+  #mainCanvas {
+    display: block;
+    cursor: crosshair;
+    image-rendering: pixelated;
+  }
+
+  /* Canvas controls bar */
+  .canvas-controls {
+    height: 40px;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+
+  .zoom-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+    width: 38px;
+  }
+
+  /* ── RIGHT PANEL ── */
+  .panel-right {
+    width: 240px;
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    overflow-y: auto;
+  }
+
+  .panel-right::-webkit-scrollbar { width: 4px; }
+  .panel-right::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  /* Drawing tools sidebar */
+  .draw-tools {
+    padding: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .tool-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+
+  .draw-tool-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 6px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 11px;
+    font-family: 'DM Sans', sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    transition: all .15s;
+  }
+  .draw-tool-btn:hover { background: var(--surface3); }
+  .draw-tool-btn.active { background: var(--accent); color: #000; border-color: var(--accent); }
+  .draw-tool-btn span { font-size: 10px; font-weight: 500; }
+
+  /* Color picker */
+  .color-section { padding: 12px; border-bottom: 1px solid var(--border); }
+
+  .color-swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 10px;
+  }
+
+  .swatch {
+    width: 22px;
+    height: 22px;
+    border-radius: 4px;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: transform .1s;
+  }
+  .swatch:hover { transform: scale(1.15); }
+  .swatch.active { border-color: var(--text); }
+
+  .color-current {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .color-preview {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  input[type="color"] {
+    opacity: 0;
+    width: 0;
+    height: 0;
+    position: absolute;
+  }
+
+  .color-hex {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 4px 8px;
+    border-radius: 4px;
+    width: 80px;
+  }
+
+  /* Brush size */
+  .brush-section { padding: 12px; border-bottom: 1px solid var(--border); }
+
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  input[type="range"] {
+    flex: 1;
+    -webkit-appearance: none;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--surface3);
+    outline: none;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--accent);
+    cursor: pointer;
+  }
+
+  .size-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+    width: 22px;
+    text-align: right;
+  }
+
+  /* Scene metadata */
+  .meta-section { padding: 12px; border-bottom: 1px solid var(--border); }
+
+  .meta-field {
+    margin-bottom: 10px;
+  }
+
+  .meta-label {
+    font-size: 10px;
+    font-family: 'DM Mono', monospace;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    display: block;
+    margin-bottom: 5px;
+  }
+
+  .meta-input, .meta-textarea {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 5px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    padding: 6px 8px;
+    outline: none;
+    transition: border-color .15s;
+    resize: none;
+    user-select: text;
+  }
+  .meta-input:focus, .meta-textarea:focus { border-color: var(--accent); }
+
+  .meta-row { display: flex; gap: 6px; }
+  .meta-row .meta-field { flex: 1; }
+
+  /* Opacity section */
+  .opacity-section { padding: 12px; }
+
+  /* Animation overlay */
+  .anim-bar {
+    height: 38px;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .anim-btn {
+    background: none;
+    border: none;
+    color: var(--text);
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 4px;
+    transition: color .15s;
+    display: flex;
+    align-items: center;
+  }
+  .anim-btn:hover { color: var(--accent); }
+
+  .frame-track {
+    flex: 1;
+    height: 16px;
+    background: var(--surface2);
+    border-radius: 3px;
+    border: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  .frame-track-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    opacity: .3;
+    width: 0%;
+    transition: width .1s;
+  }
+
+  .frame-track-pos {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--accent);
+    pointer-events: none;
+    left: 0;
+  }
+
+  .anim-time {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--text-dim);
+    width: 48px;
+    text-align: right;
+  }
+
+  /* Shape overlay menu */
+  .shape-menu {
+    display: none;
+    position: absolute;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px;
+    z-index: 200;
+    gap: 4px;
+    flex-wrap: wrap;
+    width: 120px;
+    box-shadow: 0 8px 24px rgba(0,0,0,.4);
+  }
+  .shape-menu.open { display: flex; }
+
+  .shape-opt {
+    padding: 6px;
+    border-radius: 5px;
+    cursor: pointer;
+    background: none;
+    border: none;
+    color: var(--text);
+    font-size: 18px;
+    line-height: 1;
+    transition: background .1s;
+  }
+  .shape-opt:hover { background: var(--surface3); }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 12px;
+    opacity: 0;
+    pointer-events: none;
+    transition: all .3s;
+    z-index: 999;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* Layers */
+  .layers-section { padding: 12px; border-bottom: 1px solid var(--border); }
+  .layer-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 6px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 11px;
+    border: 1px solid transparent;
+    margin-bottom: 2px;
+    transition: all .1s;
+  }
+  .layer-item:hover { background: var(--surface2); }
+  .layer-item.active { background: var(--surface3); border-color: var(--border); }
+  .layer-eye {
+    background: none;
+    border: none;
+    color: var(--text-dim);
+    cursor: pointer;
+    padding: 0 2px;
+    font-size: 12px;
+    line-height: 1;
+  }
+  .layer-eye.hidden { opacity: .3; }
+  .layer-name { flex: 1; }
+
+  /* Keyboard shortcut badge */
+  kbd {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    background: var(--surface3);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 1px 4px;
+    color: var(--text-dim);
+  }
+
+  .playback-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.85);
+    z-index: 500;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .playback-overlay.open { display: flex; }
+  .playback-canvas { border: 2px solid var(--accent); max-width: 90vw; max-height: 80vh; }
+  .playback-controls {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-top: 16px;
+  }
+  .pb-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    transition: all .15s;
+  }
+  .pb-btn:hover { background: var(--surface3); }
+  .pb-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+
+  select.meta-input {
+    appearance: none;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<!-- TOOLBAR -->
+<header>
+  <div class="logo">DON'T PAY FOR STORYBOARDING SOFTWARE</div>
+  <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--text-dim);letter-spacing:1px;flex-shrink:0;">BY INWOOD PARK PRODUCTIONS</div>
+  <div class="divider"></div>
+  <div class="tool-group">
+    <button class="tool-btn" onclick="newProject()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      New
+    </button>
+    <button class="tool-btn" onclick="exportProject()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Export PNG
+    </button>
+    <button class="tool-btn" onclick="exportAllFrames()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+      Export All
+    </button>
+  </div>
+  <div class="divider"></div>
+  <div class="tool-group">
+    <button class="tool-btn" onclick="undoAction()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+      Undo <kbd>Ctrl+Z</kbd>
+    </button>
+    <button class="tool-btn" onclick="redoAction()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 14 20 9 15 4"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg>
+      Redo
+    </button>
+  </div>
+  <div class="divider"></div>
+  <button class="tool-btn" onclick="clearFrame()">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+    Clear
+  </button>
+  <div class="spacer"></div>
+  <span class="project-name" id="projectNameDisplay">UNTITLED PROJECT</span>
+  <div class="divider"></div>
+  <button class="tool-btn" onclick="startPlayback()">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+    Preview
+  </button>
+</header>
+
+<!-- MAIN WORKSPACE -->
+<div class="workspace">
+
+  <!-- LEFT: Shot List -->
+  <div class="panel-left">
+    <div class="panel-section">
+      <div class="panel-label">Shots</div>
+      <input class="meta-input" type="text" id="projectNameInput" placeholder="Project name…" value="Inwood Park Productions" oninput="updateProjectName(this.value)" style="margin-bottom:0;">
+    </div>
+    <div class="scene-list" id="sceneList"></div>
+    <button class="add-scene-btn" onclick="addScene()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Add Shot
+    </button>
+  </div>
+
+  <!-- CENTER: Canvas -->
+  <div class="canvas-area">
+    <div class="canvas-wrap" id="canvasWrap">
+      <div class="frame-container" id="frameContainer">
+        <canvas id="mainCanvas" width="800" height="450"></canvas>
+      </div>
+    </div>
+    <div class="anim-bar">
+      <button class="anim-btn" onclick="prevScene()" title="Previous shot">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5" stroke="currentColor" stroke-width="2"/></svg>
+      </button>
+      <button class="anim-btn" onclick="startPlayback()" title="Preview">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+      </button>
+      <button class="anim-btn" onclick="nextScene()" title="Next shot">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19" stroke="currentColor" stroke-width="2"/></svg>
+      </button>
+      <div class="frame-track" id="frameTrack" onclick="scrubTrack(event)">
+        <div class="frame-track-fill" id="trackFill"></div>
+        <div class="frame-track-pos" id="trackPos"></div>
+      </div>
+      <div class="anim-time" id="sceneCounter">1 / 1</div>
+    </div>
+    <div class="canvas-controls">
+      <button class="tool-btn" onclick="zoom(-0.1)">−</button>
+      <span class="zoom-label" id="zoomLabel">100%</span>
+      <button class="tool-btn" onclick="zoom(0.1)">+</button>
+      <button class="tool-btn" onclick="resetZoom()">Fit</button>
+      <div class="divider"></div>
+      <button class="tool-btn" onclick="toggleGrid()">Grid</button>
+      <button class="tool-btn" onclick="toggleOnion()">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2a10 10 0 0 1 0 20"/></svg>
+        Onion Skin
+      </button>
+    </div>
+  </div>
+
+  <!-- RIGHT: Tools Panel -->
+  <div class="panel-right">
+
+    <!-- Drawing Tools -->
+    <div class="draw-tools">
+      <div class="panel-label">Tools</div>
+      <div class="tool-grid">
+        <button class="draw-tool-btn active" id="tool-pen" onclick="setTool('pen')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg>
+          <span>Pen <kbd>P</kbd></span>
+        </button>
+        <button class="draw-tool-btn" id="tool-brush" onclick="setTool('brush')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9.06 11.9l8.07-8.06a2.85 2.85 0 1 1 4.03 4.03l-8.06 8.08"/><path d="M7.07 14.94C5.79 16.2 4.37 17.9 3.78 19.6a.93.93 0 0 0 1.28 1.08c1.7-.57 3.34-1.99 4.6-3.27"/></svg>
+          <span>Brush <kbd>B</kbd></span>
+        </button>
+        <button class="draw-tool-btn" id="tool-eraser" onclick="setTool('eraser')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 20H7L3 16l10.5-10.5 6.5 6.5-3 3"/><path d="M6.5 17.5l5-5"/></svg>
+          <span>Eraser <kbd>E</kbd></span>
+        </button>
+        <button class="draw-tool-btn" id="tool-fill" onclick="setTool('fill')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 11l-8-8-8.5 8.5a5.5 5.5 0 0 0 7.78 7.78L19 11z"/><path d="M20 23c0-2.5-2.5-5-5-5s5-2.5 5-5"/></svg>
+          <span>Fill <kbd>F</kbd></span>
+        </button>
+        <button class="draw-tool-btn" id="tool-line" onclick="setTool('line')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="19" x2="19" y2="5"/></svg>
+          <span>Line <kbd>L</kbd></span>
+        </button>
+        <button class="draw-tool-btn" id="tool-rect" onclick="setTool('rect')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+          <span>Rect <kbd>R</kbd></span>
+        </button>
+        <button class="draw-tool-btn" id="tool-ellipse" onclick="setTool('ellipse')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="12" rx="10" ry="7"/></svg>
+          <span>Ellipse <kbd>O</kbd></span>
+        </button>
+        <button class="draw-tool-btn" id="tool-text" onclick="setTool('text')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+          <span>Text <kbd>T</kbd></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Color Picker -->
+    <div class="color-section">
+      <div class="panel-label">Color</div>
+      <div class="color-swatches" id="colorSwatches"></div>
+      <div class="color-current">
+        <div class="color-preview" id="colorPreview" onclick="document.getElementById('colorPicker').click()" style="cursor:pointer;"></div>
+        <input type="color" id="colorPicker" onchange="setColor(this.value)">
+        <input class="color-hex" type="text" id="colorHex" value="#ffffff" onchange="setColor(this.value)" maxlength="7">
+      </div>
+    </div>
+
+    <!-- Brush Size -->
+    <div class="brush-section">
+      <div class="panel-label">Brush Size</div>
+      <div class="slider-row">
+        <input type="range" id="sizeSlider" min="1" max="80" value="4" oninput="setBrushSize(this.value)">
+        <span class="size-label" id="sizeLabel">4</span>
+      </div>
+      <br>
+      <div class="panel-label">Opacity</div>
+      <div class="slider-row">
+        <input type="range" id="opacitySlider" min="5" max="100" value="100" oninput="setBrushOpacity(this.value)">
+        <span class="size-label" id="opacityLabel">100</span>
+      </div>
+    </div>
+
+    <!-- Shot Metadata -->
+    <div class="meta-section">
+      <div class="panel-label">Shot Info</div>
+      <div class="meta-field">
+        <label class="meta-label">Shot Title</label>
+        <input class="meta-input" type="text" id="sceneTitleInput" placeholder="Shot title…" oninput="updateSceneMeta()">
+      </div>
+      <div class="meta-field">
+        <label class="meta-label">Action / Description</label>
+        <textarea class="meta-textarea" id="sceneDescInput" rows="3" placeholder="What's happening…" oninput="updateSceneMeta()"></textarea>
+      </div>
+      <div class="meta-row">
+        <div class="meta-field">
+          <label class="meta-label">Shot Type</label>
+          <select class="meta-input" id="shotTypeInput" onchange="updateSceneMeta()">
+            <option value="">—</option>
+            <option>EWS</option>
+            <option>WS</option>
+            <option>MS</option>
+            <option>MCU</option>
+            <option>CU</option>
+            <option>ECU</option>
+            <option>OTS</option>
+            <option>POV</option>
+            <option>Aerial</option>
+          </select>
+        </div>
+        <div class="meta-field">
+          <label class="meta-label">Duration (s)</label>
+          <input class="meta-input" type="number" id="durationInput" placeholder="3" min="0.5" max="30" step="0.5" value="3" oninput="updateSceneMeta()">
+        </div>
+      </div>
+      <div class="meta-field">
+        <label class="meta-label">Camera Move</label>
+        <select class="meta-input" id="camMoveInput" onchange="updateSceneMeta()">
+          <option value="">Static</option>
+          <option>Pan Left</option>
+          <option>Pan Right</option>
+          <option>Tilt Up</option>
+          <option>Tilt Down</option>
+          <option>Zoom In</option>
+          <option>Zoom Out</option>
+          <option>Dolly In</option>
+          <option>Dolly Out</option>
+          <option>Crane Up</option>
+          <option>Handheld</option>
+        </select>
+      </div>
+      <div class="meta-field">
+        <label class="meta-label">Dialogue / VO</label>
+        <textarea class="meta-textarea" id="dialogueInput" rows="2" placeholder="Dialogue or voiceover…" oninput="updateSceneMeta()"></textarea>
+      </div>
+    </div>
+
+    <!-- Layers -->
+    <div class="layers-section">
+      <div class="panel-label" style="display:flex;align-items:center;justify-content:space-between;">
+        Layers
+        <button style="background:none;border:none;color:var(--text-dim);cursor:pointer;font-size:16px;line-height:1;" onclick="addLayer()" title="Add layer">+</button>
+      </div>
+      <div id="layerList"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- PLAYBACK OVERLAY -->
+<div class="playback-overlay" id="playbackOverlay">
+  <canvas id="playbackCanvas" class="playback-canvas" width="800" height="450"></canvas>
+  <div class="playback-controls">
+    <button class="pb-btn" onclick="stopPlayback()">✕ Close</button>
+    <span class="pb-label" id="pbLabel">Shot 1 / 1</span>
+    <button class="pb-btn" onclick="toggleLoopPlayback()" id="loopBtn">Loop: ON</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─────────────────────────────────────────────────────────────────
+//  STATE
+// ─────────────────────────────────────────────────────────────────
+let scenes = [];
+let currentSceneIdx = 0;
+let currentTool = 'pen';
+let currentColor = '#ffffff';
+let brushSize = 4;
+let brushOpacity = 1;
+let isDrawing = false;
+let lastX = 0, lastY = 0;
+let shapeStart = null;
+let shapeSnapshot = null;
+let zoomLevel = 1;
+let showGrid = false;
+let showOnion = false;
+let undoStack = [];
+let redoStack = [];
+let loopPlayback = true;
+let playbackTimer = null;
+let pbSceneIdx = 0;
+
+// Layers per scene
+let currentLayerIdx = 0;
+
+const SWATCHES = [
+  '#ffffff','#e8e8e8','#aaaaaa','#555555','#111111',
+  '#ff4444','#ff8c42','#ffd166','#06d6a0','#118ab2',
+  '#073b4c','#9b5de5','#f15bb5','#fee440','#00bbf9',
+  '#e8ff47','#ff6b35','#8ecae6','#219ebc','#023047'
+];
+
+const canvas = document.getElementById('mainCanvas');
+const ctx = canvas.getContext('2d');
+
+// ─────────────────────────────────────────────────────────────────
+//  INIT
+// ─────────────────────────────────────────────────────────────────
+function init() {
+  buildSwatches();
+  addScene();
+  setColor('#ffffff');
+  applyZoom();
+  updateLayerList();
+  bindKeys();
+}
+
+function buildSwatches() {
+  const container = document.getElementById('colorSwatches');
+  SWATCHES.forEach(c => {
+    const s = document.createElement('div');
+    s.className = 'swatch';
+    s.style.background = c;
+    s.title = c;
+    s.onclick = () => setColor(c);
+    container.appendChild(s);
+  });
+}
+
+// ─────────────────────────────────────────────────────────────────
+//  SCENE MANAGEMENT
+// ─────────────────────────────────────────────────────────────────
+function addScene() {
+  const offscreen = document.createElement('canvas');
+  offscreen.width = canvas.width;
+  offscreen.height = canvas.height;
+  const octx = offscreen.getContext('2d');
+  octx.fillStyle = '#1a1a1f';
+  octx.fillRect(0, 0, offscreen.width, offscreen.height);
+
+  scenes.push({
+    title: `Shot ${scenes.length + 1}`,
+    description: '',
+    shotType: '',
+    duration: 3,
+    camMove: '',
+    dialogue: '',
+    canvas: offscreen,
+    layers: [{ name: 'Background', visible: true, canvas: offscreen }],
+    undoStack: [],
+    redoStack: []
+  });
+
+  currentSceneIdx = scenes.length - 1;
+  loadScene(currentSceneIdx);
+  renderSceneList();
+  updateCounters();
+}
+
+function loadScene(idx) {
+  currentSceneIdx = idx;
+  const scene = scenes[idx];
+
+  // Restore canvas
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(scene.canvas, 0, 0);
+
+  // Restore metadata
+  document.getElementById('sceneTitleInput').value = scene.title;
+  document.getElementById('sceneDescInput').value = scene.description;
+  document.getElementById('shotTypeInput').value = scene.shotType;
+  document.getElementById('durationInput').value = scene.duration;
+  document.getElementById('camMoveInput').value = scene.camMove;
+  document.getElementById('dialogueInput').value = scene.dialogue;
+
+  undoStack = scene.undoStack;
+  redoStack = scene.redoStack;
+
+  renderSceneList();
+  updateCounters();
+  updateLayerList();
+}
+
+function saveCurrentToScene() {
+  if (scenes.length === 0) return;
+  const scene = scenes[currentSceneIdx];
+  const sctx = scene.canvas.getContext('2d');
+  sctx.clearRect(0, 0, scene.canvas.width, scene.canvas.height);
+  sctx.drawImage(canvas, 0, 0);
+  // Update thumb
+  renderSceneList();
+}
+
+function deleteScene(idx, e) {
+  e.stopPropagation();
+  if (scenes.length === 1) { showToast('Cannot delete the only shot'); return; }
+  scenes.splice(idx, 1);
+  if (currentSceneIdx >= scenes.length) currentSceneIdx = scenes.length - 1;
+  loadScene(currentSceneIdx);
+}
+
+function renderSceneList() {
+  const list = document.getElementById('sceneList');
+  list.innerHTML = '';
+  scenes.forEach((scene, i) => {
+    const item = document.createElement('div');
+    item.className = 'scene-item' + (i === currentSceneIdx ? ' active' : '');
+    item.onclick = () => { saveCurrentToScene(); loadScene(i); };
+
+    // Thumb
+    const thumbDiv = document.createElement('div');
+    thumbDiv.className = 'scene-thumb';
+    const thumbCanvas = document.createElement('canvas');
+    thumbCanvas.width = 80;
+    thumbCanvas.height = 52;
+    const tctx = thumbCanvas.getContext('2d');
+    tctx.drawImage(scene.canvas, 0, 0, 80, 52);
+    thumbDiv.appendChild(thumbCanvas);
+
+    const num = document.createElement('div');
+    num.className = 'scene-num';
+    num.textContent = i + 1;
+
+    const info = document.createElement('div');
+    info.className = 'scene-info';
+    const title = document.createElement('div');
+    title.className = 'scene-title';
+    title.textContent = scene.title || `Shot ${i + 1}`;
+    const desc = document.createElement('div');
+    desc.className = 'scene-desc';
+    desc.textContent = scene.shotType ? `${scene.shotType} · ${scene.duration}s` : `${scene.duration}s`;
+    info.appendChild(title);
+    info.appendChild(desc);
+
+    const del = document.createElement('button');
+    del.className = 'scene-del';
+    del.innerHTML = '×';
+    del.title = 'Delete shot';
+    del.onclick = (e) => deleteScene(i, e);
+
+    item.appendChild(num);
+    item.appendChild(thumbDiv);
+    item.appendChild(info);
+    item.appendChild(del);
+    list.appendChild(item);
+  });
+}
+
+function updateSceneMeta() {
+  if (scenes.length === 0) return;
+  const scene = scenes[currentSceneIdx];
+  scene.title = document.getElementById('sceneTitleInput').value;
+  scene.description = document.getElementById('sceneDescInput').value;
+  scene.shotType = document.getElementById('shotTypeInput').value;
+  scene.duration = parseFloat(document.getElementById('durationInput').value) || 3;
+  scene.camMove = document.getElementById('camMoveInput').value;
+  scene.dialogue = document.getElementById('dialogueInput').value;
+  renderSceneList();
+}
+
+function updateCounters() {
+  const total = scenes.length;
+  const cur = currentSceneIdx + 1;
+  document.getElementById('sceneCounter').textContent = `${cur} / ${total}`;
+  const pct = total > 1 ? (currentSceneIdx / (total - 1)) * 100 : 0;
+  document.getElementById('trackPos').style.left = pct + '%';
+  document.getElementById('trackFill').style.width = pct + '%';
+}
+
+function prevScene() {
+  if (currentSceneIdx > 0) { saveCurrentToScene(); loadScene(currentSceneIdx - 1); }
+}
+function nextScene() {
+  if (currentSceneIdx < scenes.length - 1) { saveCurrentToScene(); loadScene(currentSceneIdx + 1); }
+}
+
+function scrubTrack(e) {
+  const rect = e.currentTarget.getBoundingClientRect();
+  const pct = (e.clientX - rect.left) / rect.width;
+  const idx = Math.round(pct * (scenes.length - 1));
+  if (idx !== currentSceneIdx) { saveCurrentToScene(); loadScene(Math.max(0, Math.min(idx, scenes.length - 1))); }
+}
+
+// ─────────────────────────────────────────────────────────────────
+//  LAYERS
+// ─────────────────────────────────────────────────────────────────
+function addLayer() {
+  const scene = scenes[currentSceneIdx];
+  const off = document.createElement('canvas');
+  off.width = canvas.width;
+  off.height = canvas.height;
+  scene.layers.push({ name: `Layer ${scene.layers.length + 1}`, visible: true, canvas: off });
+  currentLayerIdx = scene.layers.length - 1;
+  updateLayerList();
+}
+
+function updateLayerList() {
+  const scene = scenes[currentSceneIdx];
+  const list = document.getElementById('layerList');
+  list.innerHTML = '';
+  scene.layers.slice().reverse().forEach((layer, ri) => {
+    const i = scene.layers.length - 1 - ri;
+    const item = document.createElement('div');
+    item.className = 'layer-item' + (i === currentLayerIdx ? ' active' : '');
+    item.onclick = () => { currentLayerIdx = i; updateLayerList(); };
+
+    const eye = document.createElement('button');
+    eye.className = 'layer-eye' + (layer.visible ? '' : ' hidden');
+    eye.textContent = '👁';
+    eye.onclick = (e) => { e.stopPropagation(); layer.visible = !layer.visible; compositeAllLayers(); updateLayerList(); };
+
+    const name = document.createElement('div');
+    name.className = 'layer-name';
+    name.textContent = layer.name;
+
+    item.appendChild(eye);
+    item.appendChild(name);
+    list.appendChild(item);
+  });
+}
+
+function compositeAllLayers() {
+  const scene = scenes[currentSceneIdx];
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  scene.layers.forEach(layer => {
+    if (layer.visible) ctx.drawImage(layer.canvas, 0, 0);
+  });
+}
+
+// ─────────────────────────────────────────────────────────────────
+//  DRAWING TOOLS
+// ─────────────────────────────────────────────────────────────────
+function setTool(tool) {
+  currentTool = tool;
+  document.querySelectorAll('.draw-tool-btn').forEach(b => b.classList.remove('active'));
+  const btn = document.getElementById('tool-' + tool);
+  if (btn) btn.classList.add('active');
+  canvas.style.cursor = tool === 'eraser' ? 'cell' : tool === 'text' ? 'text' : tool === 'fill' ? 'crosshair' : 'crosshair';
+}
+
+function setColor(hex) {
+  if (!hex.startsWith('#')) hex = '#' + hex;
+  currentColor = hex;
+  document.getElementById('colorPreview').style.background = hex;
+  document.getElementById('colorPicker').value = hex;
+  document.getElementById('colorHex').value = hex;
+  document.querySelectorAll('.swatch').forEach(s => {
+    s.classList.toggle('active', s.style.background === hexToRgb(hex) || s.title === hex);
+  });
+}
+
+function hexToRgb(hex) {
+  const r = parseInt(hex.slice(1,3),16);
+  const g = parseInt(hex.slice(3,5),16);
+  const b = parseInt(hex.slice(5,7),16);
+  return `rgb(${r}, ${g}, ${b})`;
+}
+
+function setBrushSize(v) {
+  brushSize = parseInt(v);
+  document.getElementById('sizeLabel').textContent = v;
+}
+
+function setBrushOpacity(v) {
+  brushOpacity = parseInt(v) / 100;
+  document.getElementById('opacityLabel').textContent = v;
+}
+
+function getCanvasPos(e) {
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
+  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+  const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+  return {
+    x: (clientX - rect.left) * scaleX,
+    y: (clientY - rect.top) * scaleY
+  };
+}
+
+canvas.addEventListener('mousedown', startDraw);
+canvas.addEventListener('mousemove', draw);
+canvas.addEventListener('mouseup', endDraw);
+canvas.addEventListener('mouseleave', endDraw);
+canvas.addEventListener('touchstart', e => { e.preventDefault(); startDraw(e); }, { passive: false });
+canvas.addEventListener('touchmove', e => { e.preventDefault(); draw(e); }, { passive: false });
+canvas.addEventListener('touchend', e => { e.preventDefault(); endDraw(e); });
+
+function startDraw(e) {
+  if (e.button !== undefined && e.button !== 0) return;
+  saveSnapshot();
+  isDrawing = true;
+  const pos = getCanvasPos(e);
+  lastX = pos.x; lastY = pos.y;
+  shapeStart = { x: pos.x, y: pos.y };
+
+  if (currentTool === 'fill') {
+    floodFill(Math.round(pos.x), Math.round(pos.y), currentColor);
+    isDrawing = false;
+    saveCurrentToScene();
+    return;
+  }
+
+  if (currentTool === 'text') {
+    const text = prompt('Enter text:');
+    if (text) {
+      ctx.globalAlpha = brushOpacity;
+      ctx.fillStyle = currentColor;
+      ctx.font = `${brushSize * 4 + 12}px DM Sans, sans-serif`;
+      ctx.fillText(text, pos.x, pos.y);
+      ctx.globalAlpha = 1;
+      saveCurrentToScene();
+    }
+    isDrawing = false;
+    return;
+  }
+
+  if (['line','rect','ellipse'].includes(currentTool)) {
+    shapeSnapshot = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  }
+
+  if (currentTool === 'pen' || currentTool === 'brush') {
+    ctx.beginPath();
+    ctx.moveTo(lastX, lastY);
+  }
+}
+
+function draw(e) {
+  if (!isDrawing) return;
+  const pos = getCanvasPos(e);
+
+  ctx.globalAlpha = brushOpacity;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  if (currentTool === 'pen') {
+    ctx.strokeStyle = currentColor;
+    ctx.lineWidth = brushSize;
+    ctx.lineTo(pos.x, pos.y);
+    ctx.stroke();
+    lastX = pos.x; lastY = pos.y;
+  } else if (currentTool === 'brush') {
+    ctx.strokeStyle = currentColor;
+    ctx.lineWidth = brushSize * 2.5;
+    ctx.globalAlpha = brushOpacity * 0.6;
+    ctx.lineTo(pos.x, pos.y);
+    ctx.stroke();
+    lastX = pos.x; lastY = pos.y;
+  } else if (currentTool === 'eraser') {
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.strokeStyle = 'rgba(0,0,0,1)';
+    ctx.lineWidth = brushSize * 2;
+    ctx.beginPath();
+    ctx.moveTo(lastX, lastY);
+    ctx.lineTo(pos.x, pos.y);
+    ctx.stroke();
+    ctx.globalCompositeOperation = 'source-over';
+    lastX = pos.x; lastY = pos.y;
+  } else if (currentTool === 'line') {
+    ctx.putImageData(shapeSnapshot, 0, 0);
+    ctx.strokeStyle = currentColor;
+    ctx.lineWidth = brushSize;
+    ctx.beginPath();
+    ctx.moveTo(shapeStart.x, shapeStart.y);
+    ctx.lineTo(pos.x, pos.y);
+    ctx.stroke();
+  } else if (currentTool === 'rect') {
+    ctx.putImageData(shapeSnapshot, 0, 0);
+    ctx.strokeStyle = currentColor;
+    ctx.lineWidth = brushSize;
+    ctx.strokeRect(shapeStart.x, shapeStart.y, pos.x - shapeStart.x, pos.y - shapeStart.y);
+  } else if (currentTool === 'ellipse') {
+    ctx.putImageData(shapeSnapshot, 0, 0);
+    ctx.strokeStyle = currentColor;
+    ctx.lineWidth = brushSize;
+    ctx.beginPath();
+    ctx.ellipse(
+      (shapeStart.x + pos.x) / 2, (shapeStart.y + pos.y) / 2,
+      Math.abs(pos.x - shapeStart.x) / 2, Math.abs(pos.y - shapeStart.y) / 2,
+      0, 0, Math.PI * 2
+    );
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+
+  if (showGrid) drawGridOverlay();
+}
+
+function endDraw() {
+  if (!isDrawing) return;
+  isDrawing = false;
+  ctx.beginPath();
+  saveCurrentToScene();
+}
+
+// ─────────────────────────────────────────────────────────────────
+//  FLOOD FILL
+// ─────────────────────────────────────────────────────────────────
+function floodFill(startX, startY, fillColor) {
+  const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  const data = imageData.data;
+  const w = canvas.width;
+  const h = canvas.height;
+
+  const idx = (x, y) => (y * w + x) * 4;
+  const target = [data[idx(startX,startY)], data[idx(startX,startY)+1], data[idx(startX,startY)+2], data[idx(startX,startY)+3]];
+  const fc = parseInt(fillColor.slice(1), 16);
+  const fr = (fc >> 16) & 0xff, fg = (fc >> 8) & 0xff, fb = fc & 0xff;
+  if (target[0]===fr && target[1]===fg && target[2]===fb) return;
+
+  const match = (x, y) => {
+    const i = idx(x,y);
+    return Math.abs(data[i]-target[0])<30 && Math.abs(data[i+1]-target[1])<30 && Math.abs(data[i+2]-target[2])<30;
+  };
+  const stack = [[startX, startY]];
+  while (stack.length) {
+    const [x, y] = stack.pop();
+    if (x < 0 || x >= w || y < 0 || y >= h) continue;
+    if (!match(x, y)) continue;
+    const i = idx(x, y);
+    data[i] = fr; data[i+1] = fg; data[i+2] = fb; data[i+3] = 255;
+    stack.push([x+1,y],[x-1,y],[x,y+1],[x,y-1]);
+  }
+  ctx.putImageData(imageData, 0, 0);
+}
+
+// ─────────────────────────────────────────────────────────────────
+//  UNDO / REDO
+// ─────────────────────────────────────────────────────────────────
+function saveSnapshot() {
+  undoStack.push(ctx.getImageData(0, 0, canvas.width, canvas.height));
+  if (undoStack.length > 40) undoStack.shift();
+  redoStack = [];
+  scenes[currentSceneIdx].undoStack = undoStack;
+  scenes[currentSceneIdx].redoStack = redoStack;
+}
+
+function undoAction() {
+  if (undoStack.length === 0) return;
+  redoStack.push(ctx.getImageData(0, 0, canvas.width, canvas.height));
+  ctx.putImageData(undoStack.pop(), 0, 0);
+  saveCurrentToScene();
+}
+
+function redoAction() {
+  if (redoStack.length === 0) return;
+  undoStack.push(ctx.getImageData(0, 0, canvas.width, canvas.height));
+  ctx.putImageData(redoStack.pop(), 0, 0);
+  saveCurrentToScene();
+}
+
+// ─────────────────────────────────────────────────────────────────
+//  ZOOM / GRID / ONION
+// ─────────────────────────────────────────────────────────────────
+function applyZoom() {
+  const fc = document.getElementById('frameContainer');
+  fc.style.transform = `scale(${zoomLevel})`;
+  document.getElementById('zoomLabel').textContent = Math.round(zoomLevel * 100) + '%';
+}
+
+function zoom(delta) {
+  zoomLevel = Math.max(0.2, Math.min(3, zoomLevel + delta));
+  applyZoom();
+}
+
+function resetZoom() {
+  const wrap = document.getElementById('canvasWrap');
+  const ww = wrap.clientWidth - 40;
+  const wh = wrap.clientHeight - 40;
+  zoomLevel = Math.min(ww / canvas.width, wh / canvas.height);
+  applyZoom();
+}
+
+function toggleGrid() {
+  showGrid = !showGrid;
+  if (showGrid) drawGridOverlay();
+  else { ctx.clearRect(0,0,canvas.width,canvas.height); ctx.drawImage(scenes[currentSceneIdx].canvas,0,0); }
+}
+
+function drawGridOverlay() {
+  const step = 40;
+  ctx.save();
+  ctx.strokeStyle = 'rgba(255,255,255,0.07)';
+  ctx.lineWidth = 1;
+  for (let x = 0; x < canvas.width; x += step) {
+    ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,canvas.height); ctx.stroke();
+  }
+  for (let y = 0; y < canvas.height; y += step) {
+    ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(canvas.width,y); ctx.stroke();
+  }
+  // Rule of thirds
+  ctx.strokeStyle = 'rgba(232,255,71,0.12)';
+  [canvas.width/3, canvas.width*2/3].forEach(x => {
+    ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,canvas.height); ctx.stroke();
+  });
+  [canvas.height/3, canvas.height*2/3].forEach(y => {
+    ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(canvas.width,y); ctx.stroke();
+  });
+  ctx.restore();
+}
+
+function toggleOnion() {
+  showOnion = !showOnion;
+  if (showOnion && currentSceneIdx > 0) {
+    ctx.save();
+    ctx.globalAlpha = 0.18;
+    ctx.drawImage(scenes[currentSceneIdx-1].canvas, 0, 0);
+    ctx.restore();
+  } else {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.drawImage(scenes[currentSceneIdx].canvas,0,0);
+  }
+  showToast(showOnion ? 'Onion skin ON' : 'Onion skin OFF');
+}
+
+// ─────────────────────────────────────────────────────────────────
+//  PLAYBACK
+// ─────────────────────────────────────────────────────────────────
+function startPlayback() {
+  saveCurrentToScene();
+  const overlay = document.getElementById('playbackOverlay');
+  overlay.classList.add('open');
+  pbSceneIdx = 0;
+  playNextFrame();
+}
+
+function playNextFrame() {
+  const pbCanvas = document.getElementById('playbackCanvas');
+  const pbCtx = pbCanvas.getContext('2d');
+  pbCtx.clearRect(0, 0, pbCanvas.width, pbCanvas.height);
+  pbCtx.drawImage(scenes[pbSceneIdx].canvas, 0, 0);
+  document.getElementById('pbLabel').textContent = `Shot ${pbSceneIdx + 1} / ${scenes.length} — "${scenes[pbSceneIdx].title}"`;
+
+  const dur = (scenes[pbSceneIdx].duration || 3) * 1000;
+  playbackTimer = setTimeout(() => {
+    pbSceneIdx++;
+    if (pbSceneIdx >= scenes.length) {
+      if (loopPlayback) { pbSceneIdx = 0; playNextFrame(); }
+      else stopPlayback();
+    } else {
+      playNextFrame();
+    }
+  }, dur);
+}
+
+function stopPlayback() {
+  clearTimeout(playbackTimer);
+  document.getElementById('playbackOverlay').classList.remove('open');
+}
+
+function toggleLoopPlayback() {
+  loopPlayback = !loopPlayback;
+  document.getElementById('loopBtn').textContent = `Loop: ${loopPlayback ? 'ON' : 'OFF'}`;
+}
+
+// ─────────────────────────────────────────────────────────────────
+//  EXPORT
+// ─────────────────────────────────────────────────────────────────
+function exportProject() {
+  saveCurrentToScene();
+  const link = document.createElement('a');
+  link.download = `shot-${currentSceneIdx + 1}.png`;
+  link.href = scenes[currentSceneIdx].canvas.toDataURL('image/png');
+  link.click();
+  showToast('Shot exported as PNG');
+}
+
+function exportAllFrames() {
+  saveCurrentToScene();
+  scenes.forEach((scene, i) => {
+    setTimeout(() => {
+      const link = document.createElement('a');
+      link.download = `${String(i+1).padStart(3,'0')}-${scene.title.replace(/\s+/g,'-') || 'shot'}.png`;
+      link.href = scene.canvas.toDataURL('image/png');
+      link.click();
+    }, i * 300);
+  });
+  showToast(`Exporting ${scenes.length} frames…`);
+}
+
+// ─────────────────────────────────────────────────────────────────
+//  UTILS
+// ─────────────────────────────────────────────────────────────────
+function clearFrame() {
+  saveSnapshot();
+  ctx.fillStyle = '#1a1a1f';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  saveCurrentToScene();
+}
+
+function newProject() {
+  if (!confirm('Start a new project? All unsaved work will be lost.')) return;
+  scenes = [];
+  currentSceneIdx = 0;
+  undoStack = [];
+  redoStack = [];
+  addScene();
+  showToast('New project started');
+}
+
+function updateProjectName(val) {
+  document.getElementById('projectNameDisplay').textContent = val.toUpperCase() || 'UNTITLED PROJECT';
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+function bindKeys() {
+  document.addEventListener('keydown', e => {
+    if (['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)) return;
+    if (e.ctrlKey || e.metaKey) {
+      if (e.key === 'z') { e.preventDefault(); undoAction(); }
+      if (e.key === 'y') { e.preventDefault(); redoAction(); }
+      return;
+    }
+    const map = { p:'pen', b:'brush', e:'eraser', f:'fill', l:'line', r:'rect', o:'ellipse', t:'text' };
+    if (map[e.key]) setTool(map[e.key]);
+    if (e.key === 'ArrowLeft') prevScene();
+    if (e.key === 'ArrowRight') nextScene();
+    if (e.key === 'Escape') stopPlayback();
+    if (e.key === ' ') { e.preventDefault(); startPlayback(); }
+  });
+}
+
+// Canvas wheel zoom
+document.getElementById('canvasWrap').addEventListener('wheel', e => {
+  e.preventDefault();
+  zoom(e.deltaY < 0 ? 0.1 : -0.1);
+}, { passive: false });
+
+// Start
+window.addEventListener('load', () => { init(); setTimeout(resetZoom, 100); });
+</script>
+</body>
+</html>
